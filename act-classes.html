@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Find an ACT class | ChicagoBright</title>
-  <meta name="description" content="Compare ChicagoBright ACT prep schedules by city, availability and test date. Check each meeting before choosing a class.">
+  <meta name="description" content="Compare ChicagoBright ACT prep schedules in Naperville, Aurora and Hinsdale by area, availability and test date.">
   <link rel="canonical" href="https://www.chicagobright.com/act-classes.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="act-finder.css">
+  <link rel="stylesheet" href="act-finder.css?v=2">
   <script src="script.js" defer></script>
-  <script type="module" src="act-finder.js"></script>
+  <script type="module" src="act-finder.js?v=2"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,8 +35,10 @@
 <div class="layout" id="finder" hidden>
 <section class="filters" id="filters" aria-label="Schedule preferences">
 <div class="line"><h2>Your schedule</h2><button class="link" id="reset">Reset</button></div>
-<label for="city">Where can you attend?</label>
-<select id="city"><option value="">All cities</option></select>
+<fieldset><legend>Which areas work for you?</legend>
+<button id="cityOnly" class="chip" hidden></button>
+<div id="areas"></div>
+<p class="hint" id="areaHint">Choose any that work. Leave blank for all areas.</p></fieldset>
 <fieldset><legend>Which times work?</legend>
 <div class="choices" id="times"></div><p class="hint" id="how">Choose any that work, or leave all open.</p></fieldset>
 <label for="test">When is your ACT? <span class="muted">(optional)</span></label>

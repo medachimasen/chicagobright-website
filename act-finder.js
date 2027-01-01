@@ -1,4 +1,4 @@
-import {loadSchedule,upcoming,dateLabel,timeLabel,pattern,duration,zone} from './schedule.js';
+import {areas,locationLabel,loadSchedule,upcoming,dateLabel,timeLabel,pattern,duration,zone} from './schedule.js?v=2';
 
 const $ = id=>document.getElementById(id);
 const fmt = dateLabel;
@@ -24,15 +24,51 @@ const slotName = slot=>({'Sat AM':'Sat morning','Sat PM':'Sat evening'}[slot]||s
 const chosen=new Set(),busy=new Set(),opened=new Set();
 const params=new URLSearchParams(location.search);
 let future=[],limit=3;
+const selectedAreas=new Set();
+let cityOnly='';
+function showCity(city){
+  cityOnly=city;
+  $('cityOnly').hidden=!city;
+  $('cityOnly').textContent=city+' only ×';
+  $('areaHint').textContent=city?'Choose an area to replace the city filter.':'Choose any that work. Leave blank for all areas.';
+}
+function clearAreas(){
+  showCity('');
+  selectedAreas.clear();
+  for(const input of $('areas').querySelectorAll('input'))input.checked=false;
+}
+function initAreas(rows){
+  const requested=params.getAll('area');
+  // Preserve the exact geographic scope of previously shared city links.
+  const city=rows.find(c=>c.city.toLowerCase()===params.get('city')?.toLowerCase())?.city;
+  if(city&&!requested.some(key=>areas.has(key))){
+    const exact=[...areas.keys()].find(key=>rows.every(c=>(c.city===city)===(c.area===key)));
+    if(exact)requested.push(exact);
+    else showCity(city);
+  }
+  for(const [key,name] of areas){
+    const label=el('label');
+    const input=el('input');
+    input.type='checkbox';
+    input.value=key;
+    input.checked=requested.includes(key);
+    if(input.checked)selectedAreas.add(key);
+    input.onchange=()=>{
+      showCity('');
+      if(input.checked)selectedAreas.add(key);
+      else selectedAreas.delete(key);
+      refresh();
+    };
+    label.append(input,name);
+    $('areas').append(label);
+  }
+  $('cityOnly').onclick=()=>{clearAreas();refresh();$('areas').querySelector('input').focus()};
+}
 
 function init(rows){
   future=rows.filter(upcoming);
   if(params.has('test')) $('test').value=params.get('test');
-  const cities=[...new Set(future.map(c=>c.city))].sort();
-  for(const city of cities){
-    $('city').add(new Option(city,city));
-    if(city.toLowerCase()===params.get('city')?.toLowerCase()) $('city').value=city;
-  }
+  initAreas(rows);
   const order=['Mon/Wed','Tue/Thu','Sat AM','Sat PM'];
   const slots=[...new Set(future.map(pattern))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
   for(const slot of slots){
@@ -47,7 +83,6 @@ function init(rows){
     b.setAttribute('aria-pressed',chosen.has(slot));
     $('times').append(b);
   }
-  $('city').onchange=refresh;
   $('test').onchange=refresh;
   $('reset').onclick=reset;
   $('help').onclick=()=>{busy.clear();$('test').value='';refresh()};
@@ -56,8 +91,9 @@ function init(rows){
   $('finder').hidden=false;
   render();
 }
-function fits(c,city=$('city').value,times=chosen){
-  return (!city||city===c.city)&&(!times.size||times.has(pattern(c)))&&
+function fits(c,{anyArea=false,anyTime=false}={}){
+  const nearby=cityOnly?cityOnly===c.city:!selectedAreas.size||selectedAreas.has(c.area);
+  return (anyArea||nearby)&&(anyTime||!chosen.size||chosen.has(pattern(c)))&&
     (!$('test').value||c.dates.at(-1)<$('test').value)&&!c.dates.some(d=>busy.has(d));
 }
 function results(){
@@ -70,7 +106,7 @@ function clearSlots(){
   for(const b of $('times').children)b.setAttribute('aria-pressed','false');
 }
 function reset(){
-  clearSlots();busy.clear();$('test').value='';$('city').value='';refresh();
+  clearSlots();busy.clear();$('test').value='';clearAreas();refresh();
 }
 function changeDate(day){
   busy.has(day)?busy.delete(day):busy.add(day);
@@ -95,7 +131,7 @@ function card(c){
   const live=c.status==='open';
   const article=el('article',live?'live':'');
   const place=el('span','place');
-  place.append(el('b','',c.city),live?' · '+c.venue:'');
+  place.append(el('b','',locationLabel(c)),live?' · '+c.venue:'');
   const top=el('div','line');
   top.append(place,el('span','badge',live?'Open · $'+c.tuition.toLocaleString('en-US'):'Proposed'));
   const title=slotName(pattern(c))+' · '+timeRange(c);
@@ -116,8 +152,8 @@ function card(c){
     toggle.textContent=opened.has(c)?'Hide dates −':'Check all '+c.dates.length+' dates +';
   }
   sync();
-  const subject='ACT prep in '+c.city+' starting '+longDate(first);
-  const body='Hi Ben, I’m interested in the proposed '+c.city+' class starting '+longDate(first)+' ('+title+'). Could you let me know when the dates, location and tuition are confirmed?';
+  const subject='ACT prep in '+locationLabel(c)+' starting '+longDate(first);
+  const body='Hi Ben, I’m interested in the proposed class in '+locationLabel(c)+' starting '+longDate(first)+' ('+title+'). Could you let me know when the dates, location and tuition are confirmed?';
   const email='mailto:ben@chicagobright.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   actions.append(toggle,live?link('primary','View class & register ↗',c.link):link('secondary','Ask about this class ↗',email));
   article.append(top,el('h3','',title),el('p','span',span+' · '+c.dates.length+' meetings · '+Number(duration(c).toFixed(2))+' hours'),actions,section);
@@ -127,8 +163,8 @@ function empty(){
   const box=el('div','empty');
   if(future.length){
     box.append(el('p','','No full course fits all your preferences.'));
-    if($('city').value&&future.some(c=>fits(c,'')))box.append(button('secondary','Try nearby cities',()=>{$('city').value='';refresh();results()}));
-    if(chosen.size&&future.some(c=>fits(c,$('city').value,new Set())))box.append(button('secondary','Try other times',()=>{clearSlots();refresh();results()}));
+    if((cityOnly||selectedAreas.size)&&future.some(c=>fits(c,{anyArea:true})))box.append(button('secondary','Try all areas',()=>{clearAreas();refresh();results()}));
+    if(chosen.size&&future.some(c=>fits(c,{anyTime:true})))box.append(button('secondary','Try other times',()=>{clearSlots();refresh();results()}));
     box.append(button('link','Reset all filters',()=>{reset();results()}));
   } else box.append(el('p','','New class dates will appear here when available.'));
   box.append(link('','Ask Ben about other dates ↗','mailto:ben@chicagobright.com?subject=ACT%20schedule%20question'));
@@ -173,7 +209,7 @@ function calendar(c){
   const live=c.status==='open';
   c.dates.forEach((d,i)=>lines.push('BEGIN:VEVENT','UID:act-'+time(d,c.start)+'@chicagobright.com',
     'DTSTAMP:'+stamp(new Date()),'DTSTART:'+time(d,c.start),'DTEND:'+time(d,c.end),
-    'SUMMARY:'+escape((live?'':'Proposed ')+'ACT prep in '+c.city+' ('+(i+1)+' of '+c.dates.length+')'),
+    'SUMMARY:'+escape((live?'':'Proposed ')+'ACT prep in '+locationLabel(c)+' ('+(i+1)+' of '+c.dates.length+')'),
     'LOCATION:'+escape((live?c.venue+' - ':'')+c.city+' IL'),'STATUS:TENTATIVE','TRANSP:TRANSPARENT',
     'DESCRIPTION:Planning only. Saving these dates does not register you.','END:VEVENT'));
   lines.push('END:VCALENDAR','');

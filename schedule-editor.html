@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ACT schedule editor | ChicagoBright</title>
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="schedule-editor.js"></script>
+  <script type="module" src="schedule-editor.js?v=2"></script>
   <style>
     main{padding:36px 0 80px} h1{font-size:44px;margin:8px 0 16px} h2{font-size:26px;margin-bottom:12px}
     section,form{padding:22px;background:white;border:1px solid var(--line);margin-top:20px;border-radius:8px}
@@ -38,7 +38,11 @@
       <h2>2. Edit this class</h2>
       <div class="grid">
         <label>City<input id="town" required maxlength="45" list="places"></label><datalist id="places"></datalist>
+        <label>Service area<select id="area" required><option value="">Choose an area</option></select></label>
+      </div>
+      <p class="note">Use the actual city for the listing. For an Aurora class, choose Naperville / Eola or Downtown Aurora based on where it meets.</p>
         <label>Listing<select id="status"><option value="proposed">Proposed · inquiries only</option><option value="open">Open for registration</option></select></label>
+      <div class="grid">
         <label>Start (Chicago time)<input id="start" required type="time"></label>
         <label>End (Chicago time)<input id="end" required type="time"></label>
       </div>
@@ -48,7 +52,7 @@
         <label>Class details or registration link<input id="link" placeholder="https://…"></label>
         <p class="note">Check that the linked page or form lists the same class, dates and tuition. The January Scullen link belongs to that course only.</p>
       </div>
-      <p id="private" class="note">Proposed classes show the city and dates with an email inquiry button. Applying a proposal removes venue, price and registration details from its schedule entry.</p>
+      <p id="private" class="note">Proposed classes show the area, city and dates with an email inquiry button. Applying a proposal removes venue, price and registration details from its schedule entry.</p>
       <label for="first">First meeting</label><input type="date" id="first">
       <div class="row"><button type="button" id="generate">Fill four weeks from first date</button></div>
       <p class="note">Start on Monday, Tuesday or Saturday. Check holidays and test weekends before applying. You can edit any date below.</p>

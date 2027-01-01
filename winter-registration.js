@@ -1,4 +1,4 @@
-import {loadSchedule,upcoming,today} from './schedule.js';
+import {loadSchedule,upcoming,today} from './schedule.js?v=2';
 
 // Keep previously distributed January links useful after signup closes.
 function closed(){

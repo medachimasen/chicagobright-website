@@ -1,15 +1,15 @@
-import {loadSchedule,validate,byDate,dateLabel,pattern,duration,timeLabel} from './schedule.js';
+import {areas,locationLabel,loadSchedule,validate,byDate,dateLabel,pattern,duration,timeLabel} from './schedule.js?v=2';
 
 const $=id=>document.getElementById(id);
 let baseline,rows,selected=-1,editing=false;
 const dateInputs=()=>Array.from($('dates').querySelectorAll('input'));
-const fields=['start','end','status','link','tuition','venue'];
+const fields=['area','start','end','status','link','tuition','venue'];
 const fresh=()=>({city:'',status:'proposed',start:'18:00',end:'20:00',dates:[]});
 function describe(c) {
-  return c.city+' · '+dateLabel(c.dates[0],{month:'short',day:'numeric',year:'numeric'})+' · '+pattern(c)+' '+timeLabel(c.start)+' · '+c.status;
+  return locationLabel(c)+' · '+dateLabel(c.dates[0],{month:'short',day:'numeric',year:'numeric'})+' · '+pattern(c)+' '+timeLabel(c.start)+' · '+c.status;
 }
 function draft(){
-  const row={status:$('status').value,city:$('town').value.trim(),start:$('start').value,end:$('end').value,
+  const row={status:$('status').value,city:$('town').value.trim(),area:$('area').value,start:$('start').value,end:$('end').value,
     dates:dateInputs().map(e=>e.value).sort()};
   if(row.status==='open'){
     row.link=$('link').value.trim();
@@ -96,7 +96,7 @@ $('new').onclick=()=>{if(discardOK()){edit(-1);$('town').focus()}};
 $('duplicate').onclick=()=>{
   if(!discardOK())return;
   const c=rows[selected];
-  edit(-1,{...fresh(),city:c.city,start:c.start,end:c.end,dates:c.dates});
+  edit(-1,{...fresh(),city:c.city,area:c.area,start:c.start,end:c.end,dates:c.dates});
   $('notice').textContent='Copy created as a proposal. Choose new dates.';$('first').focus();
 };
 $('remove').onclick=()=>{
@@ -141,6 +141,7 @@ window.onbeforeunload=e=>{
 };
 loadSchedule().then(data=>{
   rows=data;baseline=JSON.stringify(data);
+  for(const [key,label] of areas)$('area').add(new Option(label,key));
   for(const city of new Set(rows.map(c=>c.city)))$('places').append(new Option(city,city));
   edit(rows.length?0:-1);$('editor').hidden=false;$('loadError').hidden=true;
 }).catch(e=>{$('loadError').textContent='Could not load act-schedule.json. '+e.message});

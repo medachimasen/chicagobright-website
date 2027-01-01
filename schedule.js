@@ -1,5 +1,17 @@
 // Shared by the public finder and the schedule editor. Dates are Chicago dates.
 export const zone = 'America/Chicago';
+export const areas = new Map([
+  ['naperville-eola', 'Naperville / Eola'],
+  ['downtown-aurora', 'Downtown Aurora'],
+  ['hinsdale', 'Hinsdale']
+]);
+export function locationLabel(c) {
+  if(c.city.toLowerCase()==='aurora') {
+    if(c.area==='naperville-eola') return 'Aurora (Eola area)';
+    if(c.area==='downtown-aurora') return 'Downtown Aurora';
+  }
+  return c.city;
+}
 export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: zone }).format(new Date());
 export const byDate = (a,b) => a.dates[0].localeCompare(b.dates[0]) || a.start.localeCompare(b.start);
 export const upcoming = c => c.dates[0] > today();
@@ -26,7 +38,8 @@ export function validate(rows) {
   rows.forEach((c,i)=>{
     const fail = msg=>{throw Error('Class '+(i+1)+'. '+msg)};
     if(!c || !['open','proposed'].includes(c.status)) fail('Select a status.');
-    const allowed = ['city','status','dates','start','end'];
+    const allowed = ['city','area','status','dates','start','end'];
+    if(!areas.has(c.area)) fail('Choose a service area.');
     if(c.status==='open') allowed.push('link','venue','tuition');
     if(Object.keys(c).some(k=>!allowed.includes(k))) fail('Remove extra fields. Proposed classes must omit venue, tuition and links.');
     if(typeof c.city!=='string'||!c.city.trim()||c.city.length>45||/[\r\n]/.test(c.city)) fail('Enter a city.');
