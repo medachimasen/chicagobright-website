@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="act-class.css">
   <link rel="canonical" href="https://www.chicagobright.com/scullen-act-2027.html">
   <script src="script.js" defer></script>
+  <script type="module" src="winter-registration.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -22,7 +23,7 @@
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <div class="nav-links" id="nav-links">
         <a href="services.html">Tutoring</a>
-        <a href="scullen-act-2027.html" aria-current="page">ACT Class</a>
+        <a href="act-classes.html">Find a Class</a>
         <a href="team.html">About Ben</a>
         <a class="nav-cta" href="contact.html">Talk with Ben <span aria-hidden="true">↗</span></a>
       </div>
@@ -36,8 +37,10 @@
         <h1 id="course-title">ACT prep<br>for spring.</h1>
         <p class="lede">Taking the ACT at school this spring? Work through practice questions with Ben Cheong, understand what slows you down, and learn how to practice before test day.</p>
         <p>Four Saturdays of in-person ACT preparation. Open to high school students preparing for the ACT, with particular support for juniors getting ready for their school-day test this spring.</p>
-        <a class="button button-primary" href="https://forms.gle/nw3nAtZjCD1WPuGH8">Register for the class</a>
-        <p class="quiet-note">Complete the Google Form. Ben will email payment instructions.<br>Your seat is confirmed once payment is received.</p>
+        <a data-winter class="button button-primary" href="https://forms.gle/nw3nAtZjCD1WPuGH8">Register for the class</a>
+        <p data-winter class="quiet-note">Complete the Google Form. Ben will email payment instructions.<br>Your seat is confirmed once payment is received.</p>
+        <p data-all-classes hidden>Registration for this January class is closed.</p>
+        <p class="quiet-note"><a href="act-classes.html">Find another ACT class</a></p>
       </div>
       <aside class="course-summary" aria-labelledby="schedule-title">
         <h2 id="schedule-title">Your class at a glance</h2>
@@ -63,7 +66,7 @@
           <h2 id="referral-title">Refer a family, receive $100.</h2>
           <p>You earn an additional $100 tuition credit for each family you refer once they enroll and pay. Ask them to enter your name on the registration form.</p>
         </section>
-        <section aria-labelledby="registration-title">
+        <section data-winter aria-labelledby="registration-title">
           <h2 id="registration-title">Sign up for the class.</h2>
           <ol>
             <li>Complete the registration form with your parent or guardian contact information and student details.</li>

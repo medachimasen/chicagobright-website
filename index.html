@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="act-class.css">
   <script src="script.js" defer></script>
+  <script type="module" src="winter-registration.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,7 +22,7 @@
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <div class="nav-links" id="nav-links">
         <a href="services.html">Tutoring</a>
-        <a href="scullen-act-2027.html">ACT Class</a>
+        <a href="act-classes.html">Find a Class</a>
         <a href="team.html">About Ben</a>
         <a class="nav-cta" href="contact.html">Talk with Ben <span aria-hidden="true">↗</span></a>
       </div>
@@ -29,15 +30,27 @@
   </header>
 
   <main id="main">
-    <section class="course-banner" aria-labelledby="act-class-heading">
+    <section class="course-banner" data-winter aria-labelledby="act-class-heading">
       <div class="course-announcement container">
         <div>
           <p class="eyebrow">Winter 2027 · Registration open</p>
           <h2 id="act-class-heading">Saturday ACT prep at Scullen Middle School</h2>
           <p>Four Saturdays starting January 9 · 9 a.m.–1 p.m.</p>
           <p><strong>$750</strong> after the $250 winter tuition credit</p>
+          <p><a href="act-classes.html">Explore other dates and cities</a></p>
         </div>
-        <a class="button" href="scullen-act-2027.html">View class details <span aria-hidden="true">↗</span></a>
+        <a class="button" href="scullen-act-2027.html">View January class <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="course-banner" data-all-classes hidden>
+      <div class="course-announcement container">
+        <div>
+          <p class="eyebrow">In-person ACT preparation</p>
+          <h2>Find a class that fits your schedule.</h2>
+          <p>Compare cities, weeknight and Saturday options, and every meeting date.</p>
+        </div>
+        <a class="button" href="act-classes.html">Find a Class <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 

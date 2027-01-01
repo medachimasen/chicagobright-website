@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ACT schedule editor | ChicagoBright</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="schedule-editor.js"></script>
+  <style>
+    main{padding:36px 0 80px} h1{font-size:44px;margin:8px 0 16px} h2{font-size:26px;margin-bottom:12px}
+    section,form{padding:22px;background:white;border:1px solid var(--line);margin-top:20px;border-radius:8px}
+    button,select,input,textarea{font:inherit;color:inherit;max-width:100%}
+    button{cursor:pointer;border:1px solid var(--accent);border-radius:4px;background:var(--paper);padding:8px 14px}
+    button:disabled{opacity:.6;cursor:default}
+    label{display:block;font-size:15px;font-weight:600}input,select,textarea{display:block;background:#fff;width:100%;padding:8px;border:1px solid #a1b3a6;border-radius:4px;margin:4px 0 10px;font-size:16px;min-width:0}
+    .grid{display:grid;gap:6px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    p{margin:8px 0 12px}.note{font-size:14px;color:var(--muted)}#dates{margin:10px 0}
+    #notice,#feedback{color:var(--accent);font-weight:bold}#error,#loadError{color:#922d13;font-weight:bold}
+    textarea{font:13px/1.4 monospace} [hidden]{display:none!important}
+    @media(max-width:510px){.grid{grid-template-columns:1fr}section,form{padding:14px}}
+  </style>
+</head>
+<body>
+<main class="narrow">
+  <a class="brand" href="index.html">Chicago<span>Bright</span><span class="brand-dot"></span></a>
+  <h1>ACT schedule editor</h1>
+  <p>Prepare a local draft of the <a href="act-classes.html" target="_blank" rel="noopener">class finder</a>. Only a GitHub contributor can publish it. Nothing here changes the live website automatically.</p>
+  <p id="loadError" role="alert">Loading schedule…</p>
+  <div id="editor" hidden>
+    <section>
+      <h2>1. Choose a class</h2>
+      <label for="list">Current schedule</label><select id="list"></select>
+      <div class="row"><button id="new">Add a class</button><button id="duplicate">Duplicate</button><button id="remove">Remove from draft</button></div>
+      <p id="notice" role="status"></p>
+    </section>
+    <form id="form">
+      <h2>2. Edit this class</h2>
+      <div class="grid">
+        <label>City<input id="town" required maxlength="45" list="places"></label><datalist id="places"></datalist>
+        <label>Listing<select id="status"><option value="proposed">Proposed · inquiries only</option><option value="open">Open for registration</option></select></label>
+        <label>Start (Chicago time)<input id="start" required type="time"></label>
+        <label>End (Chicago time)<input id="end" required type="time"></label>
+      </div>
+      <div id="openFields" hidden>
+        <label>Confirmed venue<input id="venue"></label>
+        <label>Tuition in dollars after credits<input type="number" min="0" step="0.01" id="tuition"></label>
+        <label>Class details or registration link<input id="link" placeholder="https://…"></label>
+        <p class="note">Check that the linked page or form lists the same class, dates and tuition. The January Scullen link belongs to that course only.</p>
+      </div>
+      <p id="private" class="note">Proposed classes show the city and dates with an email inquiry button. Applying a proposal removes venue, price and registration details from its schedule entry.</p>
+      <label for="first">First meeting</label><input type="date" id="first">
+      <div class="row"><button type="button" id="generate">Fill four weeks from first date</button></div>
+      <p class="note">Start on Monday, Tuesday or Saturday. Check holidays and test weekends before applying. You can edit any date below.</p>
+      <div id="dates" class="grid"></div>
+      <div class="row"><button type="button" id="plus">Add date</button><button type="button" id="minus">Remove last date</button></div>
+      <p id="summary"></p><p id="error" role="alert"></p>
+      <div class="row"><button class="button button-primary" type="submit">Apply to draft</button><button type="button" id="discard">Discard class edits</button></div>
+    </form>
+    <section>
+      <h2>3. Publish through GitHub</h2>
+      <p id="feedback" role="status"></p>
+      <p>After applying all changes, copy the schedule and <a id="github" target="_blank" rel="noopener" href="https://github.com/medachimasen/chicagobright-website/edit/main/act-schedule.json">open the schedule file on GitHub ↗</a>. Replace the entire file, review the diff and choose <b>Commit changes</b> on main.</p>
+      <div class="row"><button id="copy" class="button button-primary">Copy schedule</button><button id="download">Download JSON</button></div>
+      <details><summary>Review the schedule file</summary><textarea id="json" readonly rows="12" aria-label="JSON schedule"></textarea></details>
+      <p class="note">Keep this tab open until you’ve copied your draft. After GitHub Pages updates, verify the class finder and its links. Refresh the editor before your next update.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

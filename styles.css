@@ -223,3 +223,7 @@ details[open] > summary::after { content: "−"; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+
+[data-winter][hidden], [data-all-classes][hidden] { display: none; }
+@media (min-width:641px) and (max-width:800px) { .nav-links { gap:15px; } .nav-shell { gap:12px; } }
